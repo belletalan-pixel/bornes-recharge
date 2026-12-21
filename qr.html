@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Affiches QR — Bornes de recharge</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e5e9ef;color:#0f1d2b}
+.bar{position:sticky;top:0;background:#0f3d5e;color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:2}
+.bar input{flex:1;min-width:260px;padding:9px 10px;border-radius:8px;border:0;font:inherit}
+.bar button{padding:9px 16px;border:0;border-radius:8px;background:#facc15;color:#0f3d5e;font-weight:800;cursor:pointer}
+.bar small{width:100%;opacity:.75}
+.page{width:210mm;height:297mm;margin:16px auto;background:#fff;padding:16mm 16mm 12mm;display:flex;flex-direction:column;align-items:center;text-align:center;page-break-after:always;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.page:last-child{page-break-after:auto}
+.ban{width:100%;background:#0f3d5e;color:#fff;border-radius:14px;padding:12mm 8mm 9mm;position:relative}
+.ban .bolt{position:absolute;top:-9mm;left:50%;transform:translateX(-50%);width:18mm;height:18mm;border-radius:5mm;background:#facc15;display:grid;place-items:center}
+.ban .bolt svg{width:11mm;height:11mm;fill:#0f3d5e}
+.ban h1{font-size:46pt;letter-spacing:-.02em;line-height:1}
+.ban p{font-size:15pt;opacity:.8;margin-top:2mm}
+.qr{margin:10mm 0 4mm;padding:5mm;border:3px solid #0f3d5e;border-radius:6mm}
+.qr img,.qr canvas{display:block;width:88mm!important;height:88mm!important}
+.scan{font-size:20pt;font-weight:800}
+.scan2{font-size:13pt;color:#5b6b7d;margin-top:1mm}
+.rules{list-style:none;text-align:left;width:100%;margin-top:9mm;display:grid;gap:3.2mm}
+.rules li{display:grid;grid-template-columns:11mm 1fr;align-items:center;gap:4mm;font-size:13.5pt;background:#f2f5f8;border-radius:4mm;padding:3mm 4mm}
+.rules li b{width:10mm;height:10mm;border-radius:50%;background:#0f3d5e;color:#fff;display:grid;place-items:center;font-size:14pt}
+.foot{margin-top:auto;font-size:9.5pt;color:#5b6b7d;padding-top:5mm}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}@page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Affiches des bornes</b>
+  <input id="url" placeholder="Adresse de l'app (index.html)">
+  <button onclick="build()">Mettre à jour</button>
+  <button onclick="print()">Imprimer</button>
+  <small>Adresse détectée automatiquement une fois le site en ligne sur GitHub Pages. Une affiche par borne + une affiche « planning » pour le bureau.</small>
+</div>
+<div id="pages"></div>
+<script>
+const BORNES = [
+  { id: '21', nom: 'Borne 21', lieu: 'Bâtiment 21' },
+  { id: '25', nom: 'Borne 25', lieu: 'Bâtiment 25 (parking)' }
+];
+const REGLES = [
+  'Je réserve dans l\'app avant de venir, même 5 minutes avant.',
+  'Je scanne ce QR code quand je branche… et quand je débranche.',
+  'Charge finie = véhicule déplacé : la borne sert à tous.',
+  'Besoin urgent ? J\'en parle au collègue, puis « Prendre la place » dans l\'app.'
+];
+const bolt = '<span class="bolt"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>';
+const u = document.getElementById('url');
+u.value = location.href.split('?')[0].replace(/qr\.html$/, 'index.html').replace(/\/$/, '/index.html');
+
+function page(titre, sous, lien, scan, scan2, regles) {
+  return `<section class="page"><div class="ban">${bolt}<h1>${titre}</h1><p>${sous}</p></div>
+    <div class="qr" data-url="${lien}"></div><div class="scan">${scan}</div><div class="scan2">${scan2}</div>
+    ${regles ? `<ul class="rules">${REGLES.map((r, i) => `<li><b>${i + 1}</b><span>${r}</span></li>`).join('')}</ul>` : ''}
+    <div class="foot">PAGANETTI THERMIQUE · Démarche RSE · Bornes réservées aux véhicules électriques de la société</div></section>`;
+}
+function build() {
+  const base = u.value.trim();
+  let h = BORNES.map(b => page(b.nom.toUpperCase(), b.lieu + ' · 22 kW', base + '?borne=' + b.id, 'Scannez pour brancher ou libérer', 'Le planning s\'ouvre directement sur cette borne', true)).join('');
+  h += page('PLANNING DES BORNES', 'Bâtiments 21 et 25', base, 'Scannez pour réserver une borne', 'Ou ajoutez l\'app à l\'écran d\'accueil de votre téléphone', true);
+  document.getElementById('pages').innerHTML = h;
+  document.querySelectorAll('.qr').forEach(el => new QRCode(el, { text: el.dataset.url, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M }));
+}
+build();
+</script>
+</body>
+</html>

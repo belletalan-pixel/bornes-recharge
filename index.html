@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
+<meta name="theme-color" content="#0f3d5e">
+<title>Bornes de recharge — PAGANETTI THERMIQUE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--bg:#eef2f6;--card:#fff;--ink:#0f1d2b;--mute:#5b6b7d;--line:#dde4ec;--soft:#f5f7fa;--brand:#0f3d5e;--volt:#facc15;
+--libre:#15803d;--libre-bg:#dcfce7;--charge:#1d4ed8;--charge-bg:#dbeafe;--reservee:#b45309;--reservee-bg:#fef3c7;--depasse:#b91c1c;--depasse-bg:#fee2e2;--r:16px}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+body.noscroll{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:var(--brand);color:#fff}
+.brand{display:flex;gap:10px;align-items:center;min-width:0}
+.bolt{flex:none;width:36px;height:36px;border-radius:10px;background:var(--volt);color:var(--brand);display:grid;place-items:center}
+.bolt svg{width:20px;height:20px}
+.brand b{display:block;font-size:16px;line-height:1.1}.brand small{opacity:.65;font-size:10.5px;letter-spacing:.09em}
+.who{flex:none;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:8px 13px;font-weight:600;display:flex;align-items:center;gap:8px;color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.loadbar{position:fixed;top:0;left:0;height:3px;width:100%;z-index:60;background:linear-gradient(90deg,transparent,var(--volt),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:lb 1s linear infinite;display:none}
+body.loading .loadbar{display:block}
+@keyframes lb{from{background-position:-50% 0}to{background-position:150% 0}}
+.demo{background:var(--reservee-bg);color:var(--reservee);font-size:13px;padding:8px 16px;text-align:center}
+main{max-width:980px;margin:0 auto;padding:16px 14px 116px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(15,29,43,.06),0 6px 18px rgba(15,29,43,.05);overflow:hidden;border-top:6px solid var(--c-st)}
+.st-libre{--c-st:var(--libre);--c-bg:var(--libre-bg)}.st-charge{--c-st:var(--charge);--c-bg:var(--charge-bg)}
+.st-reservee{--c-st:var(--reservee);--c-bg:var(--reservee-bg)}.st-depasse{--c-st:var(--depasse);--c-bg:var(--depasse-bg)}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 4px}
+.card-h h2{font-size:21px;letter-spacing:-.01em}.card-h small{color:var(--mute);font-size:12.5px}
+.pill{background:var(--c-bg);color:var(--c-st);font-weight:800;font-size:12px;padding:6px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.card-b{padding:6px 16px 14px;min-height:104px}
+.big{font-size:27px;font-weight:800;letter-spacing:-.02em;color:var(--c-st);line-height:1.15}
+.wl{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:9px 0 5px}.bar span{display:block;height:100%;background:var(--c-st);border-radius:99px}
+.sub{color:var(--mute);font-size:13px}
+.next{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute);display:flex;align-items:center;gap:7px}
+.card-a{display:flex;gap:8px;padding:0 16px 16px;align-items:center}
+.btn{flex:1;border:0;border-radius:12px;padding:12px 14px;font-weight:700;min-height:48px;transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.ok{background:var(--libre);color:#fff}.btn.primary{background:var(--brand);color:#fff}.btn.ghost{background:#e9eef4}.btn.bad{background:var(--depasse);color:#fff}
+.btn.link{background:none;color:var(--mute);text-decoration:underline;flex:0 0 auto;font-weight:600;min-height:40px}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.block{width:100%;display:block;margin-top:10px}.btn.xl{min-height:58px;font-size:17px}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:13px;flex:0 0 auto}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:26px 2px 10px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.box{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(15,29,43,.05)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item .t{flex:1;min-width:0}.item .t b{display:block}.item .t small{color:var(--mute)}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--c-bg);color:var(--c-st);white-space:nowrap}
+.empty{padding:18px;color:var(--mute);text-align:center}
+.foot{color:var(--mute);font-size:12px;text-align:center;margin-top:18px}
+/* barres horaires */
+.strip{background:#fff;border-radius:var(--r);padding:12px 14px 8px;cursor:pointer}
+.br{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;margin:5px 0}
+.br em{font-style:normal;font-weight:700;font-size:12px;color:var(--mute)}
+.bt{position:relative;height:24px;background:var(--soft);border-radius:7px;overflow:hidden}
+.bt .sg{position:absolute;top:3px;bottom:3px;border-radius:5px;opacity:.9}.bt .sg.done{opacity:.35}
+.bt .nl{position:absolute;top:0;bottom:0;width:2px;background:var(--depasse)}
+.bs{position:relative;height:14px;font-size:10.5px;color:var(--mute)}.bs span{position:absolute;transform:translateX(-50%)}
+.bs span:first-child{transform:none}
+/* nav */
+nav.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px max(8px,env(safe-area-inset-bottom))}
+.nav button{flex:1;max-width:140px;background:none;border:0;font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0}
+.nav svg{width:24px;height:24px}
+.nav button.on{color:var(--brand);font-weight:700}
+.nav .cta .ic{background:var(--brand);color:#fff;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;margin-top:-22px;box-shadow:0 6px 16px rgba(15,61,94,.35)}
+.nav .cta{color:var(--brand);font-weight:700}
+/* sheet */
+.sheet-wrap{position:fixed;inset:0;background:rgba(10,20,30,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom));position:relative;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}
+@media(min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:22px}}
+.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#eef2f6;font-size:22px;line-height:1}
+.sheet h3{font-size:20px;margin-right:40px}
+.muted{color:var(--mute);font-size:13.5px}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:16px 0 7px;display:flex;justify-content:space-between;gap:8px}
+.lbl b{color:var(--ink);text-transform:none;letter-spacing:0;font-size:14px}
+.info{background:var(--c-bg);color:var(--ink);border-left:4px solid var(--c-st);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sugg .btn{min-height:38px;padding:7px 11px;font-size:13px;flex:0 0 auto}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left}
+.seg button.on{border-color:var(--brand);background:#eaf2f8}
+.seg button small{display:block;font-size:12px;font-weight:700}
+.seg button small.yes{color:var(--libre)}.seg button small.no{color:var(--depasse)}
+.seg.sm button{white-space:nowrap;padding:7px 12px;text-align:center;font-weight:600;font-size:13px;border-radius:10px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:600;font-size:13.5px}
+.chips button.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{width:100%;font:inherit;font-weight:700;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.fin{font-weight:800;font-size:17px;padding:12px;border-radius:12px;background:var(--soft)}
+input[type=range]{width:100%;accent-color:var(--brand);height:34px}
+.est{font-size:13.5px;color:var(--mute)}.est b{color:var(--ink)}
+.tag{display:inline-block;background:var(--libre-bg);color:var(--libre);font-weight:700;font-size:11.5px;padding:2px 7px;border-radius:99px}
+details.calc{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px}
+details.calc summary{font-weight:600;cursor:pointer}
+details.calc label{display:block;margin-top:8px;font-size:13.5px}
+.pour{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--mute);font-size:13.5px}.pour select{font-size:15px;padding:7px;width:auto}
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.who-btn{border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px 12px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.who-btn i{width:28px;height:28px;border-radius:50%;background:var(--c);display:block;margin-bottom:6px}
+.who-btn b{font-size:17px}.who-btn small{color:var(--mute)}
+.who-btn.on{border-color:var(--c)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:14px;font-size:14.5px}.kv span{color:var(--mute)}
+/* planning */
+.plan-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.navd{display:flex;align-items:center;gap:4px}
+.navd button{border:0;background:#fff;border-radius:10px;min-width:40px;height:40px;font-weight:700;font-size:15px;padding:0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute);margin-bottom:10px}.legend span{display:flex;align-items:center;gap:5px}
+.pgrid{display:grid;grid-template-columns:38px repeat(var(--n),1fr);gap:8px;background:#fff;border-radius:var(--r);padding:12px 10px 14px}
+.pgrid .ph{font-weight:800;text-align:center;font-size:14px;padding-bottom:4px}
+.hours{position:relative}.hours div{position:absolute;right:2px;font-size:11px;color:var(--mute);transform:translateY(-50%)}
+.col{position:relative;background-color:var(--soft);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--px));border-radius:10px;cursor:copy}
+.blk{position:absolute;left:3px;right:3px;border-radius:8px;background:#e8eef5;background:color-mix(in srgb,var(--c) 16%,white);border-left:4px solid var(--c);padding:3px 7px;font-size:12px;overflow:hidden;cursor:pointer;line-height:1.25}
+.blk b{display:block;font-size:12.5px}.blk span{color:var(--mute)}
+.blk.charge{background:var(--c);color:#fff}.blk.charge span{color:rgba(255,255,255,.85)}
+.blk.done{opacity:.45}.blk.mine{box-shadow:inset 0 0 0 2px var(--c)}
+.nowl{position:absolute;left:-4px;right:-4px;height:2px;background:var(--depasse);z-index:3}.nowl::before{content:"";position:absolute;left:-3px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--depasse)}
+.hint{font-size:12.5px;color:var(--mute);margin:8px 2px}
+.wk{background:#fff;border-radius:var(--r);padding:8px 12px}
+.wk-row{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.wk-row:last-child{border:0}.wk-row.we{opacity:.55}.wk-row.today .wk-d{color:var(--brand)}
+.wk-d{font-weight:700;font-size:13.5px}.wk-d small{display:block;color:var(--mute);font-weight:500}
+/* bilan */
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:#fff;border-radius:var(--r);padding:14px}
+.tile small{color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tile b{display:block;font-size:26px;letter-spacing:-.02em;margin-top:4px}
+.tile span{color:var(--mute);font-size:12px}
+.tile.green{background:var(--libre-bg)}.tile.green b{color:var(--libre)}
+.hb{padding:12px 14px;border-bottom:1px solid var(--line)}.hb:last-child{border:0}
+.hb-t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;gap:10px}.hb-t span{color:var(--mute);font-size:12.5px}
+.hb-b{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.hb-b i{display:block;height:100%;border-radius:99px}
+.vb{display:flex;align-items:flex-end;gap:4px;height:150px;padding:14px 12px 0;background:#fff;border-radius:var(--r) var(--r) 0 0}
+.vb div{flex:1;background:var(--brand);border-radius:5px 5px 0 0;min-height:2px;position:relative;opacity:.85}
+.vb div span{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute)}
+.vbl{display:flex;gap:4px;padding:6px 12px 10px;background:#fff;border-radius:0 0 var(--r) var(--r)}.vbl span{flex:1;text-align:center;font-size:10.5px;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);margin-top:14px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,30px);opacity:0;z-index:70;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;max-width:92vw;width:max-content;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.ok{background:var(--libre)}.toast.bad{background:var(--depasse)}.toast.warn{background:var(--reservee)}
+@media(min-width:900px){main{padding-top:24px}}
+</style>
+</head>
+<body>
+<div class="loadbar"></div>
+<header class="top">
+  <div class="brand"><span class="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>
+    <div><b>Bornes de recharge</b><small>PAGANETTI THERMIQUE</small></div></div>
+  <button id="who" class="who" onclick="askWho()">…</button>
+</header>
+<div id="demo" class="demo" hidden>Mode démo : données fictives. Renseigner API_URL dans index.html pour relier le Google Sheet.</div>
+<main>
+  <section id="v-now"></section>
+  <section id="v-plan" hidden></section>
+  <section id="v-stats" hidden></section>
+</main>
+<nav class="nav">
+  <button data-v="now" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span>Maintenant</span></button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Planning</span></button>
+  <button data-v="resa" class="cta"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Réserver</span></button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Bilan</span></button>
+</nav>
+<div id="sheet" class="sheet-wrap" hidden><div class="sheet"><button class="x" onclick="closeSheet()" aria-label="Fermer">×</button><div id="sb"></div></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================
+//  CONFIGURATION
+// ============================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbyLnSeOFMR2l46-wsLeyWLSf2AG9zTEwdQr-uiXST88cPf1huskNDMgnAOo7J9ALcbk/exec'; // ← coller ici l'URL /exec du déploiement Apps Script (vide = mode démo)
+const REFRESH_MS = 60000;
+const DEMO = !API_URL;
+
+// ===== CORE : règles de réservation (bloc identique dans index.html et apps-script.js) =====
+const Core = (() => {
+  const ACTIFS = ['Réservée', 'En charge'];
+  const BLOQUANTS = ['Réservée', 'En charge', 'Terminée'];
+  const MIN = 60000;
+  const ov = (a1, a2, b1, b2) => a1 < b2 && b1 < a2;
+  const hh = ms => { const d = new Date(ms); return d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); };
+  const actif = r => ACTIFS.includes(r.statut);
+  const bloquant = r => BLOQUANTS.includes(r.statut);
+  const ko = error => ({ ok: false, error });
+  const newId = now => 'R' + now.toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, '0');
+  const nouvelle = (now, o) => Object.assign({ id: newId(now), branche: null, debranche: null, cree: now, commentaire: '' }, o);
+
+  // Réservations qui chevauchent [d, f[ sur une borne
+  function conflits(resas, borne, d, f, exceptId) {
+    return resas.filter(r => r.id !== exceptId && r.borne === borne && bloquant(r) && ov(d, f, r.debut, r.fin))
+      .sort((a, b) => a.debut - b.debut);
+  }
+
+  // Créer ou modifier une réservation
+  function reserver(resas, p, now) {
+    let d = +p.debut, f = +p.fin, borne = String(p.borne);
+    const ex = p.id ? resas.find(r => r.id === p.id) : null;
+    if (p.id && !ex) return ko('Réservation introuvable.');
+    if (ex && !actif(ex)) return ko('Cette réservation est close.');
+    if (ex && ex.statut === 'En charge') { d = ex.debut; borne = ex.borne; } // en charge : seule la fin bouge
+    if (!(f > d)) return ko('La fin doit être après le début.');
+    if (f <= now) return ko('Ce créneau est déjà passé.');
+    const c = conflits(resas, borne, d, f, p.id);
+    if (c.length) return { ok: false, conflit: c[0], error: `Borne ${borne} déjà prise par ${c[0].conducteur} de ${hh(c[0].debut)} à ${hh(c[0].fin)}.` };
+    const autre = resas.find(r => r.id !== p.id && r.conducteur === p.conducteur && r.borne !== borne && actif(r) && ov(d, f, r.debut, r.fin));
+    if (autre) return ko(`${p.conducteur} a déjà la borne ${autre.borne} sur ce créneau.`);
+    if (ex) return { ok: true, message: `Réservation modifiée : ${hh(d)} – ${hh(f)}.`, changes: [{ id: ex.id, set: { borne, debut: d, fin: f, rappel: null } }], creates: [] };
+    return { ok: true, message: `Borne ${borne} réservée de ${hh(d)} à ${hh(f)}.`, changes: [],
+      creates: [nouvelle(now, { borne, conducteur: p.conducteur, debut: d, fin: f, statut: 'Réservée' })] };
+  }
+
+  // « Je branche » : démarre la charge maintenant (prend sa propre réservation si elle existe)
+  function brancher(resas, p, now) {
+    const borne = String(p.borne), moi = p.conducteur;
+    const dur = Math.max(15, +p.dureeMin || 120) * MIN;
+    const changes = [], creates = [];
+    const enCharge = resas.find(r => r.conducteur === moi && r.statut === 'En charge');
+    if (enCharge && enCharge.borne === borne) return ko('Vous êtes déjà en charge sur cette borne.');
+    const occ = resas.find(r => r.borne === borne && actif(r) && r.conducteur !== moi && r.debut <= now && (r.fin > now || r.statut === 'En charge'));
+    if (occ) {
+      if (occ.fin > now && !p.forcer) return { ok: false, needForce: true, error: `Borne ${borne} ${occ.statut === 'En charge' ? 'en charge' : 'réservée'} par ${occ.conducteur} jusqu'à ${hh(occ.fin)}.` };
+      const com = occ.fin > now ? 'Place prise par ' + moi : '';
+      changes.push({ id: occ.id, set: occ.statut === 'En charge'
+        ? { statut: 'Terminée', fin: Math.min(occ.fin, now), debranche: now, commentaire: com }
+        : { statut: 'Remplacée', fin: now, commentaire: com } });
+    }
+    if (enCharge) changes.push({ id: enCharge.id, set: { statut: 'Terminée', fin: Math.min(enCharge.fin, now), debranche: now } });
+    const mienne = resas.filter(r => r.borne === borne && r.conducteur === moi && r.statut === 'Réservée' && r.debut < now + dur && r.fin > now)
+      .sort((a, b) => a.debut - b.debut)[0];
+    let fin = mienne ? mienne.fin : now + dur, avert = '';
+    const suivante = resas.filter(r => r.borne === borne && r.conducteur !== moi && bloquant(r) && r.debut >= now && r.debut < fin && (!occ || r.id !== occ.id))
+      .sort((a, b) => a.debut - b.debut)[0];
+    if (suivante) {
+      if (suivante.debut - now < 15 * MIN) return ko(`${suivante.conducteur} a réservé la borne ${borne} à ${hh(suivante.debut)}.`);
+      fin = suivante.debut;
+      avert = `${suivante.conducteur} a réservé à ${hh(suivante.debut)} : charge prévue jusqu'à ${hh(fin)}.`;
+    }
+    resas.forEach(r => {
+      if (r.conducteur === moi && r.borne !== borne && r.statut === 'Réservée' && ov(now, fin, r.debut, r.fin))
+        changes.push({ id: r.id, set: { statut: 'Annulée', commentaire: 'Branché sur la borne ' + borne } });
+    });
+    if (mienne) changes.push({ id: mienne.id, set: { statut: 'En charge', debut: Math.min(mienne.debut, now), fin, branche: now } });
+    else creates.push(nouvelle(now, { borne, conducteur: moi, debut: now, fin, statut: 'En charge', branche: now,
+      commentaire: occ && occ.fin > now ? 'Place prise à ' + occ.conducteur : '' }));
+    return { ok: true, message: `Charge démarrée sur la borne ${borne} jusqu'à ${hh(fin)}.`, avert, changes, creates };
+  }
+
+  // « J'ai fini » : libère la borne
+  function debrancher(resas, p, now) {
+    const borne = String(p.borne);
+    const cands = resas.filter(r => r.borne === borne && (r.statut === 'En charge' || (r.statut === 'Réservée' && r.debut <= now && r.fin > now)));
+    const cur = cands.find(r => r.statut === 'En charge') || cands[0];
+    if (!cur) return ko(`Aucune charge en cours sur la borne ${borne}.`);
+    const set = { statut: 'Terminée', debranche: now };
+    if (cur.fin > now) set.fin = now;
+    if (cur.conducteur !== p.conducteur) set.commentaire = 'Libérée par ' + p.conducteur;
+    const tot = cur.fin - now > 15 * MIN;
+    const jour = new Date(now).toDateString();
+    const suivante = tot ? resas.filter(r => r.borne === borne && r.id !== cur.id && r.statut === 'Réservée' && r.debut > now &&
+      r.conducteur !== p.conducteur && new Date(r.debut).toDateString() === jour).sort((a, b) => a.debut - b.debut)[0] : null;
+    return { ok: true, message: `Borne ${borne} libérée, merci !`, changes: [{ id: cur.id, set }], creates: [],
+      notifier: suivante ? { conducteur: suivante.conducteur, borne, debut: suivante.debut } : null };
+  }
+
+  function annuler(resas, p, now) {
+    const r = resas.find(x => x.id === p.id);
+    if (!r || !actif(r)) return ko('Réservation introuvable ou déjà close.');
+    if (r.statut === 'En charge') return debrancher(resas, { borne: r.borne, conducteur: p.conducteur }, now);
+    const set = { statut: 'Annulée' };
+    if (r.conducteur !== p.conducteur) set.commentaire = 'Annulée par ' + p.conducteur;
+    return { ok: true, message: 'Réservation annulée.', changes: [{ id: r.id, set }], creates: [] };
+  }
+
+  // Clôtures automatiques (appelée à chaque lecture)
+  function maintenance(resas, P, now) {
+    const ch = [], lib = +P.liberation_auto_min || 0, clo = (P.cloture_auto_min === '' || P.cloture_auto_min == null) ? 60 : +P.cloture_auto_min;
+    resas.forEach(r => {
+      if (!actif(r)) return;
+      if (lib > 0 && r.statut === 'Réservée' && !r.branche && now > r.debut + lib * MIN) { ch.push({ id: r.id, set: { statut: 'Non utilisée' } }); return; }
+      if (now > r.fin + clo * MIN) { const s = { statut: 'Terminée' }; if (r.statut === 'En charge') s.debranche = r.fin; ch.push({ id: r.id, set: s }); }
+    });
+    return ch;
+  }
+
+  // Durée réelle (h) et énergie estimée (kWh prélevés sur le réseau)
+  function dureeH(r, now) { const f = r.statut === 'En charge' ? Math.min(r.fin, now) : r.fin; return Math.max(0, f - r.debut) / 3600000; }
+  function kwh(h, borneKw, P) {
+    const p = Math.min(+borneKw || 22, +P.puissance_vehicule_kw || 11);
+    return Math.min(h * p, (+P.batterie_kwh || 87) / (+P.rendement_charge || 0.9));
+  }
+
+  return { ACTIFS, BLOQUANTS, actif, bloquant, ov, hh, conflits, reserver, brancher, debrancher, annuler, maintenance, dureeH, kwh };
+})();
+
+// ============================================================
+//  OUTILS
+// ============================================================
+const $ = s => document.querySelector(s);
+const MIN = 60000, H = 3600000, DAY = 86400000;
+const pad = n => String(n).padStart(2, '0');
+const hh = Core.hh;
+const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const store = (() => { const m = {}; return {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return m[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { m[k] = v; } } }; })();
+function startDay(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function addDays(ms, n) { const d = new Date(ms); d.setDate(d.getDate() + n); return d.getTime(); }
+function atMin(day, min) { const d = new Date(day); d.setHours(0, min, 0, 0); return d.getTime(); }
+function minOfDay(ms) { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); }
+function floorQ(ms) { return Math.floor(ms / (15 * MIN)) * 15 * MIN; }
+function ceilQ(ms) { return Math.ceil(ms / (15 * MIN)) * 15 * MIN; }
+function jourLabel(ms) {
+  const t = startDay(Date.now()), s = startDay(ms), d = new Date(ms);
+  if (s === t) return "Aujourd'hui"; if (s === addDays(t, 1)) return 'Demain'; if (s === addDays(t, -1)) return 'Hier';
+  return JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+}
+function dureeTxt(min) { min = Math.round(min); const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + pad(m) : '') : m + ' min'; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const nf = n => Math.round(n).toLocaleString('fr-FR');
+const visible = r => !['Annulée', 'Remplacée', 'Non utilisée'].includes(r.statut);
+
+// ============================================================
+//  ÉTAT
+// ============================================================
+let D = null, me = store.get('bornes_moi') || '', view = 'now', planMode = 'jour', planDay = startDay(Date.now()), statsJours = 30, busy = false, R = null, pending = null;
+const P = () => D.params;
+const H0 = () => +P().heure_debut || 6, H1 = () => +P().heure_fin || 20;
+const borneById = id => D.bornes.find(b => b.id === id);
+const cond = nom => D.conducteurs.find(c => c.nom === nom) || { nom, couleur: '#64748b', vehicule: '' };
+const isMe = () => !!D && D.conducteurs.some(c => c.nom === me);
+function estim(min, borne) {
+  const k = Core.kwh(min / 60, (borneById(borne) || {}).kw, P()) * (+P().rendement_charge || 0.9);
+  return { kwh: k, pct: Math.min(100, k / (+P().batterie_kwh || 87) * 100), km: k / (+P().conso_kwh_100km || 18) * 100 };
+}
+
+// ============================================================
+//  API (Apps Script ou démo)
+// ============================================================
+async function api(action, payload = {}) {
+  if (busy && action !== 'getData') return null;
+  if (action !== 'getData') busy = true;
+  document.body.classList.add('loading');
+  try {
+    let res;
+    if (DEMO) res = demoApi(action, payload);
+    else if (action === 'getData') res = await (await fetch(API_URL + '?action=getData&t=' + Date.now())).json();
+    else res = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...payload }) })).json();
+    if (res && res.data) { D = res.data; render(); }
+    return res;
+  } catch (e) {
+    toast('Connexion impossible, vérifiez le réseau.', 'bad'); return null;
+  } finally { busy = false; document.body.classList.remove('loading'); }
+}
+
+// ============================================================
+//  RENDU
+// ============================================================
+function render() {
+  if (!D) return;
+  $('#who').innerHTML = isMe() ? `<span class="dot" style="background:${cond(me).couleur}"></span>${esc(me)} ▾` : 'Qui êtes-vous ? ▾';
+  if (view === 'now') renderNow(); else if (view === 'plan') renderPlan(); else renderStats();
+}
+function setView(v) {
+  view = v;
+  ['now', 'plan', 'stats'].forEach(x => $('#v-' + x).hidden = x !== v);
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo(0, 0); render();
+}
+
+function etat(bid, now = Date.now()) {
+  const rs = D.resas.filter(r => r.borne === bid && Core.actif(r));
+  const charge = rs.find(r => r.statut === 'En charge');
+  const cour = charge || rs.find(r => r.debut <= now && r.fin > now);
+  const proch = rs.filter(r => r !== cour && r.debut > now).sort((a, b) => a.debut - b.debut)[0];
+  const code = charge ? (charge.fin <= now ? 'depasse' : 'charge') : cour ? 'reservee' : 'libre';
+  return { code, cour, proch };
+}
+const LBL = { libre: 'Libre', charge: 'En charge', reservee: 'Réservée', depasse: 'Charge finie' };
+
+function renderNow() {
+  const now = Date.now();
+  let h = '<div class="cards">';
+  D.bornes.forEach(b => {
+    const e = etat(b.id, now), c = e.cour, mine = c && c.conducteur === me;
+    let info = '', act = '';
+    if (c) {
+      const cc = cond(c.conducteur);
+      info = `<div class="wl"><span class="dot" style="background:${cc.couleur}"></span><b>${esc(c.conducteur)}</b>${cc.vehicule ? ' · ' + esc(cc.vehicule) : ''}${mine ? ' <span class="badge">vous</span>' : ''}</div>`;
+      if (e.code === 'charge') {
+        const pr = Math.min(100, Math.max(0, (now - c.debut) / (c.fin - c.debut) * 100));
+        info += `<div class="big">jusqu'à ${hh(c.fin)}</div><div class="bar"><span style="width:${pr}%"></span></div><div class="sub">Reste ${dureeTxt(Math.max(0, (c.fin - now) / MIN))}</div>`;
+      } else if (e.code === 'depasse') info += `<div class="big">fin prévue ${hh(c.fin)}</div><div class="sub">Le véhicule peut être débranché.</div>`;
+      else info += `<div class="big">${hh(c.debut)} – ${hh(c.fin)}</div><div class="sub">Réservée, pas encore branché</div>`;
+    } else {
+      const auj = e.proch && startDay(e.proch.debut) === startDay(now);
+      info = `<div class="big">${auj ? "jusqu'à " + hh(e.proch.debut) : (minOfDay(now) >= H1() * 60 ? 'ce soir' : "toute la journée")}</div><div class="sub">Vous pouvez brancher maintenant</div>`;
+    }
+    if (e.proch) info += `<div class="next">Ensuite : <span class="dot" style="background:${cond(e.proch.conducteur).couleur}"></span><b>${esc(e.proch.conducteur)}</b> ${jourLabel(e.proch.debut).toLowerCase()} ${hh(e.proch.debut)}–${hh(e.proch.fin)}</div>`;
+
+    if (!isMe()) act = `<button class="btn ghost" onclick="askWho()">Choisir mon nom pour agir</button>`;
+    else if (e.code === 'libre') act = `<button class="btn ok" onclick="openBrancher('${b.id}')">⚡ Je branche</button><button class="btn ghost" onclick="openResa({borne:'${b.id}'})">Réserver</button>`;
+    else if (mine && e.code === 'reservee') act = `<button class="btn ok" onclick="doBrancher('${b.id}')">⚡ Je branche</button><button class="btn ghost" onclick="askAnnuler('${c.id}')">Plus besoin</button>`;
+    else if (mine) act = `<button class="btn primary" onclick="doDebrancher('${b.id}')">✓ J'ai fini</button><button class="btn ghost" onclick="openResa({id:'${c.id}'})">Prolonger</button>`;
+    else if (e.code === 'depasse') act = `<button class="btn primary" onclick="openBrancher('${b.id}')">⚡ Je branche</button><button class="btn ghost" onclick="openResa({borne:'${b.id}'})">Réserver</button>`;
+    else act = `<button class="btn ghost" onclick="openResa({borne:'${b.id}',debut:${c.fin}})">Réserver après</button><button class="btn link" onclick="openBrancher('${b.id}')">Prendre la place</button>`;
+
+    h += `<article class="card st-${e.code}"><div class="card-h"><div><h2>${esc(b.nom)}</h2><small>${esc(b.lieu || '')} · ${b.kw} kW</small></div><span class="pill">${LBL[e.code]}</span></div>
+      <div class="card-b">${info}</div><div class="card-a">${act}</div></article>`;
+  });
+  h += '</div>';
+
+  if (isMe()) {
+    const mes = D.resas.filter(r => r.conducteur === me && Core.actif(r) && (r.fin > now || r.statut === 'En charge')).sort((a, b) => a.debut - b.debut);
+    h += `<div class="sec">Mes réservations <button class="btn ghost sm" onclick="openResa()">+ Réserver</button></div><div class="box">`;
+    h += mes.length ? mes.map(r => {
+      const st = r.statut === 'En charge' ? 'charge' : r.debut <= now ? 'reservee' : 'libre';
+      const lab = r.statut === 'En charge' ? 'En charge' : r.debut <= now ? 'En cours' : 'À venir';
+      return `<div class="item st-${st}"><div class="t"><b>${jourLabel(r.debut)} · ${hh(r.debut)} – ${hh(r.fin)}</b><small>${esc((borneById(r.borne) || {}).nom || 'Borne ' + r.borne)} · ${dureeTxt((r.fin - r.debut) / MIN)}</small></div>
+        <span class="badge">${lab}</span><button class="btn ghost sm" onclick="openResa({id:'${r.id}'})">Modifier</button></div>`;
+    }).join('') : `<div class="empty">Aucune réservation à venir.</div>`;
+    h += '</div>';
+  }
+  h += `<div class="sec">Aujourd'hui sur les bornes</div><div class="strip" onclick="planDay=startDay(Date.now());planMode='jour';setView('plan')">${barScale()}${D.bornes.map(b => barRow(b, startDay(now))).join('')}</div>`;
+  h += `<p class="foot">Mis à jour à ${hh(now)}${DEMO ? ' · démo' : ''}</p>`;
+  $('#v-now').innerHTML = h;
+}
+
+function barRow(b, day) {
+  const t0 = atMin(day, H0() * 60), t1 = atMin(day, H1() * 60), span = t1 - t0, now = Date.now();
+  const segs = D.resas.filter(r => r.borne === b.id && visible(r) && r.fin > t0 && r.debut < t1).map(r => {
+    const l = Math.max(0, (r.debut - t0) / span * 100), w = Math.min(100, (r.fin - t0) / span * 100) - l;
+    return `<span class="sg ${r.statut === 'Terminée' ? 'done' : ''}" style="left:${l}%;width:${w}%;background:${cond(r.conducteur).couleur}" title="${esc(r.conducteur)} ${hh(r.debut)}–${hh(r.fin)}"></span>`;
+  }).join('');
+  const nl = now > t0 && now < t1 ? `<i class="nl" style="left:${(now - t0) / span * 100}%"></i>` : '';
+  return `<div class="br"><em>${esc(b.id)}</em><div class="bt">${segs}${nl}</div></div>`;
+}
+function barScale() {
+  const h0 = H0(), h1 = H1(); let s = '';
+  for (let h = h0; h < h1; h += 2) s += `<span style="left:${(h - h0) / (h1 - h0) * 100}%">${h}h</span>`;
+  return `<div class="br"><em></em><div class="bs">${s}</div></div>`;
+}
+
+// ---------- Planning ----------
+function renderPlan() {
+  let title;
+  if (planMode === 'jour') title = jourLabel(planDay);
+  else { const mon = weekStart(planDay); title = 'Sem. du ' + new Date(mon).getDate() + ' ' + MOIS[new Date(mon).getMonth()]; }
+  let h = `<div class="plan-h"><div class="seg sm"><button class="${planMode === 'jour' ? 'on' : ''}" onclick="planMode='jour';render()">Jour</button><button class="${planMode === 'sem' ? 'on' : ''}" onclick="planMode='sem';render()">Semaine</button></div>
+    <div class="navd"><button onclick="shiftPlan(-1)" aria-label="Précédent">‹</button><button onclick="planDay=startDay(Date.now());render()">${title}</button><button onclick="shiftPlan(1)" aria-label="Suivant">›</button></div></div>`;
+  h += `<div class="legend">${D.conducteurs.map(c => `<span><i class="dot" style="background:${c.couleur}"></i>${esc(c.nom)}</span>`).join('')}</div>`;
+  h += planMode === 'jour' ? dayGrid(planDay) : weekGrid(planDay);
+  $('#v-plan').innerHTML = h;
+  if (planMode === 'jour' && planDay === startDay(Date.now())) {
+    const nl = document.querySelector('.nowl'); if (nl && !renderPlan.scrolled) { renderPlan.scrolled = true; nl.scrollIntoView({ block: 'center' }); }
+  }
+}
+function weekStart(ms) { const d = new Date(ms); return addDays(startDay(ms), -((d.getDay() + 6) % 7)); }
+function shiftPlan(n) { planDay = addDays(planDay, planMode === 'jour' ? n : 7 * n); render(); }
+
+function dayGrid(day) {
+  const h0 = H0(), h1 = H1(), PX = 56, now = Date.now(), t0 = atMin(day, h0 * 60), t1 = atMin(day, h1 * 60), HT = (h1 - h0) * PX;
+  let hours = ''; for (let x = h0; x <= h1; x++) hours += `<div style="top:${(x - h0) * PX}px">${x}h</div>`;
+  const nowl = now > t0 && now < t1 ? `<div class="nowl" style="top:${(now - t0) / H * PX}px"></div>` : '';
+  let g = `<div class="pgrid" style="--n:${D.bornes.length};--px:${PX}px"><div></div>${D.bornes.map(b => `<div class="ph">${esc(b.nom)}</div>`).join('')}`;
+  g += `<div class="hours" style="height:${HT}px">${hours}</div>`;
+  D.bornes.forEach(b => {
+    const blocks = D.resas.filter(r => r.borne === b.id && visible(r) && r.fin > t0 && r.debut < t1).map(r => {
+      const top = Math.max(0, (r.debut - t0) / H * PX), bot = Math.min(HT, (r.fin - t0) / H * PX), c = cond(r.conducteur);
+      const cls = (r.statut === 'En charge' ? 'charge' : r.statut === 'Terminée' ? 'done' : '') + (r.conducteur === me ? ' mine' : '');
+      return `<div class="blk ${cls}" style="top:${top}px;height:${Math.max(20, bot - top - 2)}px;--c:${c.couleur}" onclick="event.stopPropagation();openBlock('${r.id}')"><b>${esc(r.conducteur)}</b><span>${hh(r.debut)}–${hh(r.fin)}</span></div>`;
+    }).join('');
+    g += `<div class="col" style="height:${HT}px" onclick="clickCol(event,'${b.id}',${day})">${blocks}${nowl}</div>`;
+  });
+  return g + `</div><p class="hint">Touchez un créneau vide pour réserver, ou une réservation pour la voir.</p>`;
+}
+function clickCol(ev, bid, day) {
+  if (!isMe()) return askWho();
+  const r = ev.currentTarget.getBoundingClientRect(), y = ev.clientY - r.top;
+  const m = H0() * 60 + Math.floor(y / 56 * 4) * 15, d = atMin(day, m);
+  if (d + 15 * MIN <= Date.now()) return toast('Ce créneau est passé.', 'warn');
+  openResa({ borne: bid, debut: Math.max(d, floorQ(Date.now())) });
+}
+function weekGrid(day) {
+  const mon = weekStart(day), t = startDay(Date.now());
+  let h = `<div class="wk"><div class="wk-row" style="cursor:default"><div></div><div>${barScale()}</div></div>`;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon, i), wd = new Date(d).getDay(), n = D.resas.filter(r => visible(r) && startDay(r.debut) === d).length;
+    h += `<div class="wk-row ${wd === 0 || wd === 6 ? 'we' : ''} ${d === t ? 'today' : ''}" onclick="planDay=${d};planMode='jour';render()">
+      <div class="wk-d">${JOURS[wd]} ${new Date(d).getDate()}<small>${n ? n + ' résa' + (n > 1 ? 's' : '') : '—'}</small></div><div>${D.bornes.map(b => barRow(b, d)).join('')}</div></div>`;
+  }
+  return h + `</div><p class="hint">Touchez un jour pour l'ouvrir.</p>`;
+}
+function openBlock(id) {
+  const r = D.resas.find(x => x.id === id); if (!r) return;
+  const c = cond(r.conducteur), b = borneById(r.borne) || { nom: 'Borne ' + r.borne }, now = Date.now(), mine = r.conducteur === me;
+  let h = `<h3><span class="dot" style="background:${c.couleur};width:14px;height:14px"></span> ${esc(r.conducteur)}</h3>
+    <div class="kv"><span>Borne</span><b>${esc(b.nom)}</b><span>Véhicule</span><b>${esc(c.vehicule || '—')}${c.immat ? ' · ' + esc(c.immat) : ''}</b>
+    <span>Créneau</span><b>${jourLabel(r.debut)} · ${hh(r.debut)} – ${hh(r.fin)}</b><span>Durée</span><b>${dureeTxt((r.fin - r.debut) / MIN)}</b>
+    <span>Statut</span><b>${esc(r.statut)}</b>${r.commentaire ? `<span>Note</span><b>${esc(r.commentaire)}</b>` : ''}</div>`;
+  if (Core.actif(r) && isMe()) {
+    if (mine && r.statut === 'En charge') h += `<button class="btn primary block" onclick="doDebrancher('${r.borne}')">✓ J'ai fini</button><button class="btn ghost block" onclick="openResa({id:'${r.id}'})">Prolonger</button>`;
+    else if (mine) h += `<button class="btn primary block" onclick="openResa({id:'${r.id}'})">Modifier</button><button class="btn link block" onclick="askAnnuler('${r.id}')">Annuler la réservation</button>`;
+    else if (r.fin > now) h += `<button class="btn ghost block" onclick="openResa({borne:'${r.borne}',debut:${r.fin}})">Réserver juste après</button>`;
+  }
+  sheet(h);
+}
+
+// ---------- Bilan ----------
+function renderStats() {
+  const now = Date.now(), p = P();
+  const all = D.resas.filter(r => ['Terminée', 'En charge'].includes(r.statut) && r.debut <= now);
+  const first = all.length ? Math.min(...all.map(r => r.debut)) : now;
+  const from = statsJours ? Math.max(now - statsJours * DAY, first) : first;
+  const rs = all.filter(r => r.debut >= from);
+  let Hh = 0, K = 0; const pc = {}, pb = {}, ph = Array(24).fill(0);
+  rs.forEach(r => {
+    const h = Core.dureeH(r, now), k = Core.kwh(h, (borneById(r.borne) || {}).kw, p);
+    Hh += h; K += k;
+    const x = pc[r.conducteur] || (pc[r.conducteur] = { h: 0, n: 0, k: 0 }); x.h += h; x.n++; x.k += k;
+    pb[r.borne] = (pb[r.borne] || 0) + h;
+    const end = r.statut === 'En charge' ? Math.min(r.fin, now) : r.fin;
+    for (let t = r.debut; t < end;) { const d = new Date(t), n = new Date(t); n.setMinutes(60, 0, 0); const seg = Math.min(end, n.getTime()) - t; ph[d.getHours()] += seg / H; t += seg; }
+  });
+  let jo = 0; for (let d = startDay(from); d <= startDay(now); d = addDays(d, 1)) { const wd = new Date(d).getDay(); if (wd && wd < 6) jo++; }
+  jo = Math.max(1, jo);
+  const dispo = jo * (H1() - H0()), rend = +p.rendement_charge || 0.9;
+  const km = K * rend / (+p.conso_kwh_100km || 18) * 100;
+  const co2 = km * (+p.co2_thermique_kg_km || 0) - K * (+p.co2_elec_kg_kwh || 0);
+  const per = [[30, '30 j'], [90, '3 mois'], [365, '12 mois'], [0, 'Tout']];
+  let h = `<div class="plan-h"><div class="seg sm">${per.map(([v, l]) => `<button class="${statsJours === v ? 'on' : ''}" onclick="statsJours=${v};render()">${l}</button>`).join('')}</div>
+    <button class="btn ghost sm" onclick="exportCSV(${from})">⬇ Export CSV</button></div>`;
+  h += `<div class="tiles">
+    <div class="tile"><small>Recharges</small><b>${rs.length}</b><span>${jo} jours ouvrés</span></div>
+    <div class="tile"><small>Temps de charge</small><b>${nf(Hh)} h</b><span>≈ ${(Hh / jo).toFixed(1).replace('.', ',')} h / jour</span></div>
+    <div class="tile"><small>Énergie estimée</small><b>${nf(K)} kWh</b><span>prélevés sur le réseau</span></div>
+    <div class="tile"><small>Km électriques</small><b>≈ ${nf(km)}</b><span>estimés</span></div>
+    <div class="tile green"><small>CO₂ évité</small><b>${co2 >= 1000 ? (co2 / 1000).toFixed(1).replace('.', ',') + ' t' : nf(co2) + ' kg'}</b><span>vs véhicule thermique</span></div></div>`;
+  h += `<div class="sec">Occupation des bornes</div><div class="box">${D.bornes.map(b => {
+    const pct = Math.min(100, (pb[b.id] || 0) / dispo * 100);
+    return `<div class="hb"><div class="hb-t"><b>${esc(b.nom)}</b><span>${nf(pb[b.id] || 0)} h · ${Math.round(pct)} % de la plage ${H0()}h–${H1()}h</span></div><div class="hb-b"><i style="width:${pct}%;background:var(--brand)"></i></div></div>`;
+  }).join('')}</div>`;
+  const maxC = Math.max(1, ...Object.values(pc).map(x => x.h));
+  h += `<div class="sec">Par conducteur</div><div class="box">${D.conducteurs.map(c => {
+    const x = pc[c.nom] || { h: 0, n: 0, k: 0 };
+    return `<div class="hb"><div class="hb-t"><b><span class="dot" style="background:${c.couleur}"></span> ${esc(c.nom)}</b><span>${x.n} recharge${x.n > 1 ? 's' : ''} · ${nf(x.h)} h · ${nf(x.k)} kWh</span></div><div class="hb-b"><i style="width:${x.h / maxC * 100}%;background:${c.couleur}"></i></div></div>`;
+  }).join('')}</div>`;
+  const hrs = []; for (let x = H0(); x < H1(); x++) hrs.push(x);
+  const occ = hrs.map(x => Math.min(100, ph[x] / (jo * D.bornes.length) * 100)), mo = Math.max(1, ...occ);
+  h += `<div class="sec">Heures de pointe <span style="text-transform:none;letter-spacing:0;font-weight:500">occupation moyenne, jours ouvrés</span></div>
+    <div class="vb">${occ.map(v => `<div style="height:${v / mo * 100}%"><span>${Math.round(v)}%</span></div>`).join('')}</div>
+    <div class="vbl">${hrs.map(x => `<span>${x}h</span>`).join('')}</div>`;
+  h += `<p class="note">Chiffres estimés à partir des créneaux de charge, sans aucune saisie des conducteurs : puissance retenue ${Math.min(22, +p.puissance_vehicule_kw || 11)} kW, batterie ${p.batterie_kwh || 87} kWh, ${p.conso_kwh_100km || 18} kWh/100 km, ${p.co2_thermique_kg_km} kg CO₂/km (thermique) et ${p.co2_elec_kg_kwh} kg CO₂/kWh (électricité). Ces valeurs se règlent dans l'onglet Paramètres du Sheet.</p>`;
+  $('#v-stats').innerHTML = h;
+}
+function exportCSV(from) {
+  const f = ms => ms ? `${pad(new Date(ms).getDate())}/${pad(new Date(ms).getMonth() + 1)}/${new Date(ms).getFullYear()} ${pad(new Date(ms).getHours())}:${pad(new Date(ms).getMinutes())}` : '';
+  const now = Date.now(), rows = [['ID', 'Borne', 'Conducteur', 'Véhicule', 'Début', 'Fin', 'Statut', 'Durée (h)', 'kWh estimés', 'Commentaire']];
+  D.resas.filter(r => r.debut >= from).sort((a, b) => a.debut - b.debut).forEach(r => {
+    const c = ['Terminée', 'En charge'].includes(r.statut), h = c ? Core.dureeH(r, now) : 0;
+    rows.push([r.id, r.borne, r.conducteur, cond(r.conducteur).vehicule, f(r.debut), f(r.fin), r.statut, c ? h.toFixed(2).replace('.', ',') : '', c ? Core.kwh(h, (borneById(r.borne) || {}).kw, P()).toFixed(1).replace('.', ',') : '', r.commentaire || '']);
+  });
+  const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'bornes-recharge-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ============================================================
+//  FENÊTRES
+// ============================================================
+function sheet(html) { $('#sb').innerHTML = html; $('#sheet').hidden = false; document.body.classList.add('noscroll'); }
+function closeSheet() { $('#sheet').hidden = true; document.body.classList.remove('noscroll'); R = null; }
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+let tt; function toast(msg, type = 'ok') { const t = $('#toast'); t.textContent = msg; t.className = 'toast show ' + type; clearTimeout(tt); tt = setTimeout(() => t.className = 'toast', 4500); }
+function confirmBox(titre, txt, okLbl, cls, fn) {
+  pending = fn;
+  sheet(`<h3>${titre}</h3><p class="muted" style="margin-top:8px">${txt}</p><button class="btn ${cls} block xl" onclick="const f=pending;pending=null;f()">${okLbl}</button><button class="btn ghost block" onclick="closeSheet()">Retour</button>`);
+}
+
+function askWho(then) {
+  if (!D) return;
+  sheet(`<h3>Qui êtes-vous ?</h3><p class="muted">Votre choix reste mémorisé sur cet appareil.</p>
+    <div class="who-grid">${D.conducteurs.map(c => `<button class="who-btn ${c.nom === me ? 'on' : ''}" style="--c:${c.couleur}" data-n="${esc(c.nom)}"><i></i><b>${esc(c.nom)}</b><small>${esc(c.vehicule || '')}</small></button>`).join('')}</div>
+    <button class="btn link block" data-n="">Je consulte seulement</button>`);
+  document.querySelectorAll('#sb [data-n]').forEach(b => b.onclick = () => {
+    me = b.dataset.n; store.set('bornes_moi', me); closeSheet(); render();
+    if (then && isMe()) then();
+  });
+}
+
+// Durée (slider partagé)
+function durHTML(id, val, min, max) {
+  return `<div class="lbl">Durée de charge <b id="${id}-l"></b></div><input type="range" id="${id}" min="${min}" max="${max}" step="15" value="${Math.min(max, Math.max(min, val))}"><div class="est" id="${id}-e"></div>`;
+}
+function updDur(id, borne, start) {
+  const v = +$('#' + id).value, e = estim(v, borne);
+  $('#' + id + '-l').textContent = `${dureeTxt(v)} · fin ${hh(start + v * MIN)}`;
+  $('#' + id + '-e').innerHTML = `≈ <b>+${nf(e.kwh)} kWh</b> · <b>+${Math.round(e.pct)} %</b> de batterie · ≈ <b>${nf(e.km)} km</b>${e.pct >= 100 ? ' <span class="tag">batterie pleine avant la fin</span>' : ''}`;
+}
+
+// ---------- Brancher (aussi ouvert par le QR code de la borne) ----------
+function openBrancher(bid) {
+  if (!D) return;
+  if (!isMe()) return askWho(() => openBrancher(bid));
+  const now = Date.now(), b = borneById(bid);
+  if (!b) return toast('Borne inconnue.', 'bad');
+  const e = etat(bid, now), c = e.cour;
+  let h = `<h3>⚡ ${esc(b.nom)}</h3><p class="muted">${esc(b.lieu || '')} · ${b.kw} kW</p>`;
+  if (c && c.conducteur === me && c.statut === 'En charge') {
+    h += `<div class="info st-charge">Votre charge est en cours jusqu'à <b>${hh(c.fin)}</b>.</div>
+      <button class="btn primary block xl" onclick="doDebrancher('${bid}')">✓ J'ai fini, je débranche</button>
+      <button class="btn ghost block" onclick="openResa({id:'${c.id}'})">Prolonger ou modifier</button>`;
+    return sheet(h);
+  }
+  if (c && c.conducteur === me) {
+    h += `<div class="info st-reservee">Votre réservation : <b>${hh(c.debut)} – ${hh(c.fin)}</b></div>
+      <button class="btn ok block xl" onclick="doBrancher('${bid}')">⚡ Je branche maintenant</button>
+      <button class="btn ghost block" onclick="askAnnuler('${c.id}')">Je n'en ai plus besoin</button>`;
+    return sheet(h);
+  }
+  const autre = c && c.fin > now ? c : null;
+  const mineSoon = D.resas.filter(r => r.borne === bid && r.conducteur === me && r.statut === 'Réservée' && r.debut > now && startDay(r.debut) === startDay(now)).sort((a, z) => a.debut - z.debut)[0];
+  const nxt = D.resas.filter(r => r.borne === bid && Core.bloquant(r) && r.conducteur !== me && r.debut > now && (!c || r.id !== c.id)).sort((a, z) => a.debut - z.debut)[0];
+  const maxMin = Math.min(600, nxt ? Math.floor((nxt.debut - now) / MIN / 15) * 15 : 600);
+  if (autre) h += `<div class="info st-${autre.statut === 'En charge' ? 'charge' : 'reservee'}"><b>${esc(autre.conducteur)}</b> ${autre.statut === 'En charge' ? 'charge' : 'a réservé'} jusqu'à <b>${hh(autre.fin)}</b>.<br><small>Besoin urgent ? Parlez-en avec ${esc(autre.conducteur)}, puis prenez la place.</small></div>`;
+  else if (e.code === 'depasse') h += `<div class="info st-depasse">La charge de ${esc(c.conducteur)} est terminée (fin prévue ${hh(c.fin)}). Elle sera clôturée.</div>`;
+  if (mineSoon) h += `<div class="info st-reservee">Vous avez réservé à <b>${hh(mineSoon.debut)}</b> : la charge démarre maintenant sur ce créneau.</div>`;
+  if (maxMin < 15) {
+    h += `<div class="info st-depasse">${esc(nxt.conducteur)} a réservé à <b>${hh(nxt.debut)}</b> : la borne n'est pas disponible maintenant.</div>`;
+    const o = D.bornes.find(x => x.id !== bid && etat(x.id, now).code === 'libre');
+    if (o) h += `<button class="btn ok block" onclick="openBrancher('${o.id}')">La ${esc(o.nom)} est libre</button>`;
+    return sheet(h);
+  }
+  if (nxt) h += `<div class="info st-reservee">${esc(nxt.conducteur)} a réservé à <b>${hh(nxt.debut)}</b> : charge possible jusque-là.</div>`;
+  if (!mineSoon) h += durHTML('bd', +P().duree_defaut_min || 120, 15, maxMin);
+  h += `<button class="btn ${autre ? 'bad' : 'ok'} block xl" id="bd-go">${autre ? 'Prendre la place et brancher' : '⚡ Démarrer la charge'}</button>`;
+  sheet(h);
+  if (!mineSoon) { const u = () => updDur('bd', bid, Date.now()); $('#bd').oninput = u; u(); }
+  $('#bd-go').onclick = () => doBrancher(bid, mineSoon ? 0 : +$('#bd').value, !!autre);
+}
+async function doBrancher(bid, dureeMin, forcer) {
+  const res = await api('brancher', { borne: bid, conducteur: me, dureeMin: dureeMin || +P().duree_defaut_min || 120, forcer: !!forcer });
+  if (!res) return;
+  if (res.ok) { closeSheet(); toast(res.message + (res.avert ? ' ' + res.avert : ''), res.avert ? 'warn' : 'ok'); }
+  else if (res.needForce) { openBrancher(bid); toast(res.error, 'warn'); }
+  else toast(res.error, 'bad');
+}
+function doDebrancher(bid) {
+  const e = etat(bid);
+  const go = async () => { const res = await api('debrancher', { borne: bid, conducteur: me }); if (!res) return; if (res.ok) { closeSheet(); toast(res.message, 'ok'); } else toast(res.error, 'bad'); };
+  if (e.cour && e.cour.conducteur !== me && e.code !== 'depasse')
+    return confirmBox('Libérer la borne ?', `La borne est au nom de ${esc(e.cour.conducteur)} jusqu'à ${hh(e.cour.fin)}.`, 'Oui, libérer', 'primary', go);
+  go();
+}
+function askAnnuler(id) {
+  const r = D.resas.find(x => x.id === id); if (!r) return;
+  confirmBox('Annuler la réservation ?', `${jourLabel(r.debut)} · ${hh(r.debut)} – ${hh(r.fin)} · ${esc((borneById(r.borne) || {}).nom || '')}`, 'Oui, annuler', 'bad', async () => {
+    const res = await api('annuler', { id, conducteur: me }); if (!res) return;
+    if (res.ok) { closeSheet(); toast(res.message, 'ok'); } else toast(res.error, 'bad');
+  });
+}
+
+// ---------- Réserver / modifier ----------
+function openResa(o = {}) {
+  if (!D) return;
+  if (!isMe()) return askWho(() => openResa(o));
+  const now = Date.now(), ex = o.id ? D.resas.find(r => r.id === o.id) : null;
+  if (o.id && (!ex || !Core.actif(ex))) return toast('Réservation introuvable ou close.', 'bad');
+  let debut = ex ? ex.debut : (o.debut ? ceilQ(o.debut) : floorQ(now));
+  if (!ex) {
+    const md = minOfDay(debut);
+    if (md >= H1() * 60 - 15) debut = atMin(addDays(startDay(debut), 1), H0() * 60);
+    else if (md < H0() * 60) debut = atMin(startDay(debut), H0() * 60);
+  }
+  const dur = ex ? Math.round((ex.fin - ex.debut) / MIN) : (+P().duree_defaut_min || 120);
+  R = { id: ex ? ex.id : null, ex, lock: !!ex && ex.statut === 'En charge', borne: ex ? ex.borne : (o.borne || null), conducteur: ex ? ex.conducteur : me, day: startDay(debut), startMin: minOfDay(debut), dur };
+  if (!R.borne) { const d = atMin(R.day, R.startMin); R.borne = (D.bornes.find(b => !Core.conflits(D.resas, b.id, d, d + dur * MIN).length) || D.bornes[0]).id; }
+  const minDur = R.lock ? Math.max(15, Math.ceil((now - ex.debut) / MIN / 15) * 15 + 15) : 15;
+  R.dur = Math.max(minDur, R.dur);
+  const t = startDay(now), days = []; for (let i = 0; i < 14; i++) days.push(addDays(t, i));
+  if (!days.includes(R.day)) days.unshift(R.day);
+  sheet(`<h3>${R.lock ? 'Prolonger la charge' : ex ? 'Modifier la réservation' : 'Réserver une borne'}</h3>
+    <div class="lbl">Borne</div><div class="seg" id="r-b">${D.bornes.map(b => `<button data-b="${b.id}" ${R.lock ? 'disabled' : ''}><b>${esc(b.nom)}</b><small id="r-b-${b.id}"></small></button>`).join('')}</div>
+    <div class="lbl">Jour</div><div class="chips" id="r-d">${days.map(d => `<button data-d="${d}" ${R.lock ? 'disabled' : ''}>${jourLabel(d)}</button>`).join('')}</div>
+    <div class="row2"><div><div class="lbl">Début</div><select id="r-s" ${R.lock ? 'disabled' : ''}></select></div><div><div class="lbl">Fin</div><div class="fin" id="r-f"></div></div></div>
+    ${durHTML('r-dur', R.dur, minDur, 600)}
+    <details class="calc"><summary>🔋 Calculer la durée selon ma batterie</summary>
+      <label>Batterie actuelle <b id="c-a-l"></b><input type="range" id="c-a" min="0" max="95" step="5" value="30"></label>
+      <label>Objectif <b id="c-o-l"></b><input type="range" id="c-o" min="10" max="100" step="5" value="80"></label>
+      <p class="muted" id="c-r"></p></details>
+    <div id="r-c"></div>
+    <div class="pour">Pour <select id="r-p" ${ex ? 'disabled' : ''}>${D.conducteurs.map(c => `<option ${c.nom === R.conducteur ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
+    <button class="btn primary block xl" id="r-ok">${ex ? 'Enregistrer' : 'Réserver'}</button>
+    ${ex && !R.lock ? `<button class="btn link block" onclick="askAnnuler('${ex.id}')">Annuler cette réservation</button>` : ''}`);
+  document.querySelectorAll('#r-b button').forEach(b => b.onclick = () => { R.borne = b.dataset.b; updResa(); });
+  document.querySelectorAll('#r-d button').forEach(b => b.onclick = () => { R.day = +b.dataset.d; fillStart(); updResa(); });
+  $('#r-s').onchange = e => { R.startMin = +e.target.value; updResa(); };
+  $('#r-dur').oninput = e => { R.dur = +e.target.value; updResa(); };
+  $('#r-p').onchange = e => { R.conducteur = e.target.value; updResa(); };
+  const calc = () => {
+    const a = +$('#c-a').value, o2 = Math.max(a + 5, +$('#c-o').value), p = P();
+    $('#c-a-l').textContent = a + ' %'; $('#c-o-l').textContent = o2 + ' %';
+    const kw = Math.min((borneById(R.borne) || {}).kw || 22, +p.puissance_vehicule_kw || 11) * (+p.rendement_charge || 0.9);
+    const m = Math.ceil((o2 - a) / 100 * (+p.batterie_kwh || 87) / kw * 60 / 15) * 15;
+    R.dur = Math.max(+$('#r-dur').min, Math.min(600, m)); $('#r-dur').value = R.dur;
+    $('#c-r').textContent = `${a} % → ${o2} % : environ ${dureeTxt(m)} à ${String(Math.round(kw * 10) / 10).replace('.', ',')} kW utiles.`;
+    updResa();
+  };
+  $('#c-a').oninput = calc; $('#c-o').oninput = calc;
+  $('#c-a').closest('details').addEventListener('toggle', e => { if (e.target.open) calc(); });
+  $('#r-ok').onclick = submitResa;
+  fillStart(); updResa();
+}
+function fillStart() {
+  const now = Date.now(), opts = [];
+  for (let m = H0() * 60; m < H1() * 60; m += 15) if (atMin(R.day, m) + 15 * MIN > now || (R.ex && m === R.startMin && R.day === startDay(R.ex.debut))) opts.push(m);
+  if (R.ex && R.day === startDay(R.ex.debut) && !opts.includes(R.startMin)) opts.unshift(R.startMin);
+  if (!opts.includes(R.startMin)) R.startMin = opts.length ? opts[0] : H0() * 60;
+  $('#r-s').innerHTML = opts.map(m => `<option value="${m}" ${m === R.startMin ? 'selected' : ''}>${Math.floor(m / 60)}h${pad(m % 60)}</option>`).join('') || '<option>—</option>';
+}
+function nextFree(borne, d, dur) {
+  let c = d;
+  for (let i = 0; i < 40; i++) {
+    const k = Core.conflits(D.resas, borne, c, c + dur * MIN, R.id);
+    if (!k.length) return c === d ? null : c;
+    c = ceilQ(Math.max(...k.map(x => x.fin)));
+    if (minOfDay(c) >= H1() * 60 || startDay(c) !== startDay(d)) return null;
+  }
+  return null;
+}
+function updResa() {
+  if (!R || !$('#r-c')) return;
+  const now = Date.now(), d = R.lock ? R.ex.debut : atMin(R.day, R.startMin), f = d + R.dur * MIN;
+  document.querySelectorAll('#r-b button').forEach(b => b.classList.toggle('on', b.dataset.b === R.borne));
+  document.querySelectorAll('#r-d button').forEach(b => b.classList.toggle('on', +b.dataset.d === R.day));
+  $('#r-f').textContent = hh(f) + (startDay(f) !== startDay(d) ? ' (lendemain)' : '');
+  updDur('r-dur', R.borne, d);
+  D.bornes.forEach(b => { const k = Core.conflits(D.resas, b.id, d, f, R.id), el = $('#r-b-' + b.id); el.textContent = k.length ? 'Occupée sur ce créneau' : 'Libre sur ce créneau'; el.className = k.length ? 'no' : 'yes'; });
+  const k = Core.conflits(D.resas, R.borne, d, f, R.id);
+  const moi2 = D.resas.find(r => r.id !== R.id && r.conducteur === R.conducteur && r.borne !== R.borne && Core.actif(r) && Core.ov(d, f, r.debut, r.fin));
+  let h = '', ok = true;
+  if (f <= now) { ok = false; h = `<div class="info st-depasse">Ce créneau est déjà passé.</div>`; }
+  else if (k.length) {
+    ok = false; const x = k[0];
+    h = `<div class="info st-depasse"><b>Déjà pris :</b> ${esc(x.conducteur)} de ${hh(x.debut)} à ${hh(x.fin)}.<div class="sugg">`;
+    const o = D.bornes.find(b => b.id !== R.borne && !Core.conflits(D.resas, b.id, d, f, R.id).length);
+    if (o && !R.lock) h += `<button class="btn ok" data-sg="b:${o.id}">Prendre la ${esc(o.nom)}</button>`;
+    const nfree = R.lock ? null : nextFree(R.borne, d, R.dur);
+    if (nfree) h += `<button class="btn ghost" data-sg="s:${nfree}">Décaler à ${hh(nfree)}</button>`;
+    if (x.debut > d && x.debut - d >= 15 * MIN) h += `<button class="btn ghost" data-sg="d:${Math.floor((x.debut - d) / MIN / 15) * 15}">Finir à ${hh(x.debut)}</button>`;
+    h += '</div></div>';
+  } else if (moi2) { ok = false; h = `<div class="info st-depasse">${esc(R.conducteur)} a déjà la borne ${esc(moi2.borne)} sur ce créneau.</div>`; }
+  else h = `<div class="info st-libre">✓ ${esc((borneById(R.borne) || {}).nom)} libre de ${hh(d)} à ${hh(f)}.</div>`;
+  $('#r-c').innerHTML = h; $('#r-ok').disabled = !ok;
+  document.querySelectorAll('#r-c [data-sg]').forEach(b => b.onclick = () => {
+    const [t, v] = b.dataset.sg.split(':');
+    if (t === 'b') R.borne = v;
+    if (t === 's') { R.day = startDay(+v); R.startMin = minOfDay(+v); fillStart(); }
+    if (t === 'd') { R.dur = Math.max(+$('#r-dur').min, +v); $('#r-dur').value = R.dur; }
+    updResa();
+  });
+}
+async function submitResa() {
+  const d = R.lock ? R.ex.debut : atMin(R.day, R.startMin), f = d + R.dur * MIN;
+  const res = await api('reserver', { id: R.id, borne: R.borne, conducteur: R.conducteur, debut: d, fin: f });
+  if (!res) return;
+  if (res.ok) { closeSheet(); toast(res.message, 'ok'); } else { toast(res.error, 'bad'); updResa(); }
+}
+
+// ============================================================
+//  MODE DÉMO (données fictives en mémoire)
+// ============================================================
+let DB = null;
+function demoInit() {
+  const now = Date.now(), t = startDay(now), at = (j, h, m = 0) => atMin(addDays(t, j), h * 60 + m), q = floorQ(now);
+  const params = { puissance_vehicule_kw: 11, batterie_kwh: 87, conso_kwh_100km: 18, rendement_charge: 0.9, heure_debut: 6, heure_fin: 20, duree_defaut_min: 120,
+    co2_thermique_kg_km: 0.15, co2_elec_kg_kwh: 0.052, rappel_fin_min: 15, alerte_liberation: 'Oui', liberation_auto_min: 0, cloture_auto_min: 60, url_app: '' };
+  const conducteurs = [{ nom: 'Julien', vehicule: 'Scénic 1', couleur: '#2563eb' }, { nom: 'Thierry', vehicule: 'Scénic 2', couleur: '#ea580c' },
+    { nom: 'Edouard', vehicule: 'Scénic 3', couleur: '#7c3aed' }, { nom: 'Vincent', vehicule: 'Scénic 4', couleur: '#0d9488' }];
+  const bornes = [{ id: '21', nom: 'Borne 21', kw: 22, lieu: 'Bâtiment 21' }, { id: '25', nom: 'Borne 25', kw: 22, lieu: 'Bâtiment 25 (parking)' }];
+  const resas = []; let n = 0, seed = 11;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const add = (borne, c, d, f, statut) => resas.push({ id: 'D' + (n++), borne, conducteur: c, vehicule: '', debut: d, fin: f, statut,
+    branche: statut === 'Réservée' ? null : d, debranche: statut === 'Terminée' ? f : null, commentaire: '' });
+  for (let j = -120; j < 0; j++) {
+    const wd = new Date(addDays(t, j)).getDay(); if (!wd || wd === 6) continue;
+    ['21', '25'].forEach(b => { let h = 7 + rnd() * 2; while (h < 17) { if (rnd() < .55) { const du = [1, 1.5, 2, 2.5, 3, 4][Math.floor(rnd() * 6)]; const d0 = at(j, Math.floor(h), Math.round((h % 1) * 4) * 15); add(b, conducteurs[Math.floor(rnd() * 4)].nom, d0, d0 + du * H, 'Terminée'); h += du + .5; } else h += 1 + rnd(); } });
+  }
+  add('21', 'Thierry', q - 75 * MIN, q + 45 * MIN, 'En charge');
+  add('21', 'Julien', q + 60 * MIN, q + 180 * MIN, 'Réservée');
+  add('25', 'Edouard', q - 240 * MIN, q - 120 * MIN, 'Terminée');
+  add('25', 'Vincent', q + 120 * MIN, q + 240 * MIN, 'Réservée');
+  add('21', 'Edouard', at(1, 8), at(1, 10), 'Réservée');
+  add('25', 'Julien', at(1, 9), at(1, 11, 30), 'Réservée');
+  add('25', 'Thierry', at(2, 13), at(2, 15), 'Réservée');
+  return { serverNow: now, params, bornes, conducteurs, resas };
+}
+function demoApi(action, p) {
+  if (!DB) DB = demoInit();
+  const now = Date.now();
+  const apply = res => {
+    (res.changes || []).forEach(c => { const r = DB.resas.find(x => x.id === c.id); if (r) Object.assign(r, c.set); });
+    (res.creates || []).forEach(x => DB.resas.push(Object.assign({}, x, { vehicule: (DB.conducteurs.find(c => c.nom === x.conducteur) || {}).vehicule || '' })));
+  };
+  apply({ changes: Core.maintenance(DB.resas, DB.params, now) });
+  const out = { ok: true };
+  if (action !== 'getData') {
+    const fn = { reserver: Core.reserver, brancher: Core.brancher, debrancher: Core.debrancher, annuler: Core.annuler }[action];
+    const res = fn(DB.resas, p, now); if (res.ok) apply(res);
+    Object.assign(out, { ok: res.ok, error: res.error, message: res.message, avert: res.avert, needForce: res.needForce });
+  }
+  DB.serverNow = now; out.data = JSON.parse(JSON.stringify(DB));
+  return out;
+}
+
+// ============================================================
+//  DÉMARRAGE
+// ============================================================
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => b.dataset.v === 'resa' ? openResa() : setView(b.dataset.v));
+setInterval(() => { if (!document.hidden && !busy) api('getData'); }, REFRESH_MS);
+setInterval(() => { if (!document.hidden && $('#sheet').hidden) render(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) api('getData'); });
+(async function init() {
+  if (DEMO) $('#demo').hidden = false;
+  await api('getData');
+  if (!D) { $('#v-now').innerHTML = `<div class="box empty">Impossible de charger les données.<br><button class="btn primary" style="margin-top:12px" onclick="location.reload()">Réessayer</button></div>`; return; }
+  const q = new URLSearchParams(location.search).get('borne');
+  if (q) history.replaceState(null, '', location.pathname);
+  if (!isMe()) askWho(q ? () => openBrancher(q) : null);
+  else if (q) openBrancher(q);
+})();
+</script>
+</body>
+</html>
